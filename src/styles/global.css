@@ -46,7 +46,7 @@ body {
   min-height: 100dvh;
   background-color: var(--color-paper);
   color: var(--color-ink);
-  overflow-x: hidden;
+  overflow-x: clip;
   transition: background-color 240ms ease, color 240ms ease;
 }
 
@@ -129,4 +129,27 @@ body {
   --tw-prose-pre-bg: var(--color-paper-soft);
   --tw-prose-th-borders: var(--color-ink-line);
   --tw-prose-td-borders: var(--color-ink-line);
+}
+
+.prose-ink :is(h2, h3, h4) {
+  scroll-margin-top: 5.5rem;
+}
+
+/* Subtle scrollbar for desktop table of contents */
+.toc-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-ink-line) transparent;
+}
+
+.toc-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+
+.toc-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.toc-scroll::-webkit-scrollbar-thumb {
+  background-color: var(--color-ink-line);
+  border-radius: 9999px;
 }

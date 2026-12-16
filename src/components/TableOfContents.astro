@@ -1,0 +1,174 @@
+---
+import type { MarkdownHeading } from 'astro';
+
+interface Props {
+  headings: MarkdownHeading[];
+  variant: 'desktop' | 'mobile';
+}
+
+const { headings, variant } = Astro.props;
+const tocItems = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
+---
+
+{tocItems.length > 0 && variant === 'desktop' && (
+  <aside
+    aria-label="文章目录"
+    class="hidden lg:block"
+  >
+    <div class="sticky top-28 max-h-[calc(100vh-8.5rem)] overflow-y-auto pr-1 toc-scroll">
+      <div class="mb-3 flex items-center gap-2">
+        <span class="h-1.5 w-1.5 rounded-full bg-seal/80" aria-hidden="true" />
+        <h2 class="font-serif text-xs font-semibold tracking-[0.2em] text-ink-muted">
+          目录
+        </h2>
+      </div>
+
+      <nav data-toc-nav>
+        <ul class="space-y-1 border-l border-ink-line/80">
+          {tocItems.map((item) => (
+            <li>
+              <a
+                href={`#${item.slug}`}
+                data-toc-link={item.slug}
+                class:list={[
+                  'block -ml-px border-l-2 border-transparent py-1 leading-snug text-ink-muted transition-colors hover:text-ink',
+                  item.depth === 2 ? 'pl-3.5 text-[13px]' : 'pl-6 text-xs',
+                ]}
+              >
+                {item.text}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </div>
+  </aside>
+)}
+
+{tocItems.length > 0 && variant === 'mobile' && (
+  <details
+    data-toc-mobile
+    class="group mt-7 rounded-xl border border-ink-line/80 bg-paper-soft/50 lg:hidden"
+  >
+    <summary class="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-xs text-ink-secondary select-none [&::-webkit-details-marker]:hidden">
+      <span class="flex items-center gap-2 font-serif tracking-[0.16em]">
+        <span class="h-1.5 w-1.5 rounded-full bg-seal/80" aria-hidden="true" />
+        目录
+        <span class="font-mono text-[11px] tracking-normal text-ink-muted">
+          ({tocItems.length})
+        </span>
+      </span>
+      <svg
+        class="h-3.5 w-3.5 text-ink-muted transition-transform duration-200 group-open:rotate-180"
+        viewBox="0 0 20 20"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.6"
+        aria-hidden="true"
+      >
+        <path d="M5.5 7.5L10 12l4.5-4.5" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </summary>
+
+    <nav aria-label="文章目录" class="border-t border-ink-line/60 px-4 py-3">
+      <ul class="space-y-1.5">
+        {tocItems.map((item) => (
+          <li>
+            <a
+              href={`#${item.slug}`}
+              data-toc-mobile-link
+              class:list={[
+                'block leading-snug text-ink-muted transition-colors hover:text-seal',
+                item.depth === 2 ? 'text-[13px]' : 'pl-4 text-xs',
+              ]}
+            >
+              {item.text}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </details>
+)}
+
+<script>
+  const tocLinks = Array.from(
+    document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]')
+  );
+
+  if (tocLinks.length > 0) {
+    const headingElements = tocLinks
+      .map((link) => {
+        const slug = link.getAttribute('data-toc-link');
+        const el = slug ? document.getElementById(slug) : null;
+        return el ? { slug: slug!, el, link } : null;
+      })
+      .filter((item): item is { slug: string; el: HTMLElement; link: HTMLAnchorElement } => item !== null);
+
+    let activeSlug = '';
+
+    const setActive = (slug: string) => {
+      if (slug === activeSlug) return;
+      activeSlug = slug;
+      for (const { slug: itemSlug, link } of headingElements) {
+        const isActive = itemSlug === slug;
+        link.classList.toggle('border-seal', isActive);
+        link.classList.toggle('border-transparent', !isActive);
+        link.classList.toggle('text-seal', isActive);
+        link.classList.toggle('font-medium', isActive);
+        link.classList.toggle('text-ink-muted', !isActive);
+        if (isActive) {
+          link.setAttribute('aria-current', 'location');
+        } else {
+          link.removeAttribute('aria-current');
+        }
+      }
+    };
+
+    const updateActiveHeading = () => {
+      if (headingElements.length === 0) return;
+
+      const scrollOffset = 120;
+      const nearBottom =
+        window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 24;
+
+      if (nearBottom) {
+        setActive(headingElements[headingElements.length - 1].slug);
+        return;
+      }
+
+      let current = headingElements[0].slug;
+      for (const { slug, el } of headingElements) {
+        if (el.getBoundingClientRect().top <= scrollOffset) {
+          current = slug;
+        } else {
+          break;
+        }
+      }
+      setActive(current);
+    };
+
+    let ticking = false;
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(() => {
+        updateActiveHeading();
+        ticking = false;
+      });
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    updateActiveHeading();
+  }
+
+  const mobileToc = document.querySelector<HTMLDetailsElement>('[data-toc-mobile]');
+  if (mobileToc) {
+    mobileToc.querySelectorAll('[data-toc-mobile-link]').forEach((link) => {
+      link.addEventListener('click', () => {
+        mobileToc.open = false;
+      });
+    });
+  }
+</script>

@@ -1,0 +1,16 @@
+---
+import { siteConfig } from '../data/profile';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="border-t border-ink-line/80">
+  <div class="mx-auto flex max-w-4xl flex-col items-center justify-between gap-3 px-5 py-10 text-xs text-ink-muted sm:flex-row sm:px-8">
+    <p class="font-serif tracking-wide">
+      江上孤舟客，云边万叠涛。
+    </p>
+    <p class="font-mono">
+      © {year} {siteConfig.name} · {siteConfig.domain}
+    </p>
+  </div>
+</footer>

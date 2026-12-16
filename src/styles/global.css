@@ -1,0 +1,132 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+@theme {
+  --color-paper: #faf8f4;
+  --color-paper-soft: #f2efe8;
+  --color-ink: #1f2120;
+  --color-ink-secondary: #4d504c;
+  --color-ink-muted: #7b7e78;
+  --color-ink-line: #e6e2d8;
+  --color-seal: #b83b2a;
+  --color-seal-soft: #f7eae7;
+
+  --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Noto Serif SC", "Songti SC", "STSong", "SimSun", Georgia, serif;
+  --font-poem: "STKaiti", "KaiTi", "Kaiti SC", "BiauKai", "FangSong", "Noto Serif SC", serif;
+  --font-mono: "JetBrains Mono", "Cascadia Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+:root {
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --color-paper: #141514;
+  --color-paper-soft: #1c1e1c;
+  --color-ink: #eae6dc;
+  --color-ink-secondary: #b9b5aa;
+  --color-ink-muted: #848178;
+  --color-ink-line: #2a2c29;
+  --color-seal: #d45b48;
+  --color-seal-soft: #2a1b19;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  min-height: 100dvh;
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  overflow-x: hidden;
+  transition: background-color 240ms ease, color 240ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* Fullscreen 1920x1080 ink-wash artwork backdrop */
+.ink-hero-image {
+  opacity: 1;
+  transition: filter 240ms ease, opacity 240ms ease;
+}
+
+[data-theme="dark"] .ink-hero-image {
+  filter: invert(0.92) hue-rotate(180deg) brightness(0.78) contrast(1.1);
+  opacity: 0.85;
+}
+
+/* Seal stamp styling */
+.seal-stamp {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--color-seal);
+  color: var(--color-seal);
+  font-family: var(--font-serif);
+  letter-spacing: 0.08em;
+  line-height: 1;
+}
+
+/* Header scrolled state */
+[data-site-header] {
+  transition: background-color 240ms ease, border-color 240ms ease, backdrop-filter 240ms ease;
+}
+
+[data-site-header][data-scrolled="true"] {
+  background-color: color-mix(in srgb, var(--color-paper) 84%, transparent);
+  border-bottom-color: color-mix(in srgb, var(--color-ink-line) 85%, transparent);
+  backdrop-filter: blur(12px);
+}
+
+/* Shiki dual theme support */
+[data-theme="light"] .astro-code,
+[data-theme="light"] .astro-code span {
+  color: var(--shiki-light) !important;
+  background-color: var(--color-paper-soft) !important;
+}
+
+[data-theme="dark"] .astro-code,
+[data-theme="dark"] .astro-code span {
+  color: var(--shiki-dark) !important;
+  background-color: var(--color-paper-soft) !important;
+}
+
+.astro-code {
+  border-radius: 0.75rem;
+  border: 1px solid var(--color-ink-line);
+  padding: 1.1rem 1.25rem;
+  font-size: 0.875rem;
+  line-height: 1.75;
+  overflow-x: auto;
+}
+
+/* Editorial prose styling */
+.prose-ink {
+  --tw-prose-body: var(--color-ink-secondary);
+  --tw-prose-headings: var(--color-ink);
+  --tw-prose-lead: var(--color-ink-muted);
+  --tw-prose-links: var(--color-seal);
+  --tw-prose-bold: var(--color-ink);
+  --tw-prose-counters: var(--color-ink-muted);
+  --tw-prose-bullets: var(--color-ink-muted);
+  --tw-prose-hr: var(--color-ink-line);
+  --tw-prose-quotes: var(--color-ink-secondary);
+  --tw-prose-quote-borders: var(--color-seal);
+  --tw-prose-captions: var(--color-ink-muted);
+  --tw-prose-code: var(--color-seal);
+  --tw-prose-pre-bg: var(--color-paper-soft);
+  --tw-prose-th-borders: var(--color-ink-line);
+  --tw-prose-td-borders: var(--color-ink-line);
+}

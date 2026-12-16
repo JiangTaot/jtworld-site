@@ -1,0 +1,468 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import WechatCard from '../components/WechatCard.astro';
+import { siteConfig, storyTimeline, skillGroups } from '../data/profile';
+import { featuredProjects } from '../data/projects';
+import githubData from '../data/github.json';
+
+const allPosts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+const recentPosts = allPosts.slice(0, 5);
+
+const originalRepos = githubData.repos.filter((r) => !r.fork);
+const forkRepos = githubData.repos.filter((r) => r.fork);
+
+const formatDate = (date: Date) =>
+  date.toLocaleDateString('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit' });
+---
+
+<BaseLayout>
+  <!-- Fullscreen Hero: 100vw x 100dvh Full-Bleed Ink-Wash Video -->
+  <section
+    id="hero"
+    class="relative flex min-h-[100dvh] w-full items-start overflow-hidden bg-paper"
+  >
+    <!-- True full-bleed 1920x1080 ethereal ink-wash artwork -->
+    <div class="pointer-events-none absolute inset-0" aria-hidden="true">
+      <img
+        src="/media/hero-ink.png"
+        alt=""
+        width="1920"
+        height="1080"
+        fetchpriority="high"
+        decoding="async"
+        class="ink-hero-image h-full w-full object-cover object-bottom"
+      />
+
+      <!-- Subtle bottom feather so hero transitions seamlessly into the next section -->
+      <div
+        class="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-paper to-transparent"
+      />
+    </div>
+
+    <!-- Foreground content anchored cleanly in upper sky area so mountain & boat remain unobstructed -->
+    <div class="relative z-10 mx-auto flex w-full max-w-5xl items-start justify-between gap-10 px-5 pt-28 sm:px-8 sm:pt-32">
+      <div class="max-w-md">
+        <div class="flex items-center gap-4">
+          <img
+            src="/media/avatar.jpg"
+            alt={siteConfig.name}
+            width="56"
+            height="56"
+            class="h-14 w-14 rounded-full border border-ink-line object-cover shadow-xs"
+          />
+          <div>
+            <div class="flex items-center gap-2.5">
+              <h1 class="font-serif text-3xl font-semibold tracking-wider text-ink sm:text-4xl">
+                {siteConfig.name}
+              </h1>
+              <span class="seal-stamp rounded px-1.5 py-0.5 text-xs">江中客</span>
+            </div>
+            <p class="mt-1 text-xs tracking-wide text-ink-secondary">
+              {siteConfig.location} · {siteConfig.role}
+            </p>
+          </div>
+        </div>
+
+        <blockquote
+          id="hero-maxim"
+          role="button"
+          tabindex="0"
+          title="点击切换警句"
+          class="group mt-6 cursor-pointer border-l-2 border-seal/55 pl-4 transition-opacity duration-300"
+        >
+          <p
+            id="hero-maxim-text"
+            class="text-[19px] leading-9 tracking-[0.08em] text-ink/90"
+            style="font-family: var(--font-poem);"
+          >
+            静以修身，俭以养德。<br />
+            非淡泊无以明志，非宁静无以致远。
+          </p>
+          <footer class="mt-2 flex items-center gap-3 text-xs tracking-widest text-ink-muted">
+            <span id="hero-maxim-source">—— 诸葛亮《诫子书》</span>
+            <span class="opacity-0 transition-opacity duration-200 group-hover:opacity-75">· 点击换一句</span>
+          </footer>
+        </blockquote>
+
+        <div class="mt-6 flex flex-wrap items-center gap-3 text-sm">
+          <a
+            href="/blog/"
+            class="rounded-full bg-ink px-5 py-2 text-paper transition-opacity hover:opacity-85"
+          >
+            阅读文章
+          </a>
+          <a
+            href={siteConfig.githubUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="rounded-full border border-ink/20 bg-paper/75 px-4 py-2 text-ink backdrop-blur-xs transition-colors hover:border-ink/50"
+          >
+            GitHub
+          </a>
+          <a
+            href="#contact"
+            class="px-2 py-2 text-ink-secondary transition-colors hover:text-seal"
+          >
+            微信联系 →
+          </a>
+        </div>
+      </div>
+
+      <!-- Vertical classical poem echoing the ink painting (desktop right sky space) -->
+      <div
+        class="hidden select-none items-start gap-2.5 md:-mt-6 md:mr-10 md:flex lg:-mt-8 lg:mr-16"
+        aria-hidden="true"
+      >
+        <!-- Authentic carved-style vertical cinnabar seal positioned to the lower-left of the poem -->
+        <svg
+          viewBox="0 0 28 64"
+          class="mt-[106px] h-[54px] w-[23px] shrink-0 opacity-85"
+          role="img"
+          aria-label="江中客印"
+        >
+          <rect
+            x="1.5"
+            y="1.5"
+            width="25"
+            height="61"
+            rx="4.5"
+            fill="var(--color-seal)"
+          />
+          <rect
+            x="3.5"
+            y="3.5"
+            width="21"
+            height="57"
+            rx="3"
+            fill="none"
+            stroke="var(--color-paper)"
+            stroke-opacity="0.45"
+            stroke-width="0.9"
+          />
+          <text
+            x="14"
+            y="19"
+            text-anchor="middle"
+            fill="var(--color-paper)"
+            font-size="13.5"
+            font-weight="600"
+            style="font-family: var(--font-poem);"
+          >
+            江
+          </text>
+          <text
+            x="14"
+            y="36.5"
+            text-anchor="middle"
+            fill="var(--color-paper)"
+            font-size="13.5"
+            font-weight="600"
+            style="font-family: var(--font-poem);"
+          >
+            中
+          </text>
+          <text
+            x="14"
+            y="54"
+            text-anchor="middle"
+            fill="var(--color-paper)"
+            font-size="13.5"
+            font-weight="600"
+            style="font-family: var(--font-poem);"
+          >
+            客
+          </text>
+        </svg>
+
+        <div
+          class="flex flex-col items-start gap-3.5 text-[19px] leading-none tracking-[0.28em] text-ink/80"
+          style="writing-mode: vertical-rl; font-family: var(--font-poem);"
+        >
+          <span>江上孤舟客</span>
+          <span>云边万叠涛</span>
+          <span>潮平帆影远</span>
+          <span>风定楚天高</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quiet scroll cue at bottom -->
+    <a
+      href="#writing"
+      aria-label="向下浏览"
+      class="absolute bottom-7 left-1/2 z-10 -translate-x-1/2 font-serif text-xs tracking-widest text-ink-secondary transition-colors hover:text-seal"
+    >
+      向下阅览 ↓
+    </a>
+  </section>
+
+  <!-- 01 / Latest Writing -->
+  <section id="writing" class="border-t border-ink-line/80">
+    <div class="mx-auto max-w-4xl px-5 py-20 sm:px-8 sm:py-24">
+      <div class="flex items-baseline justify-between">
+        <h2 class="font-serif text-xl font-semibold tracking-wider text-ink">
+          近期文章
+        </h2>
+        <a
+          href="/blog/"
+          class="text-xs text-ink-muted transition-colors hover:text-seal"
+        >
+          全部文章 ({allPosts.length}) →
+        </a>
+      </div>
+
+      <div class="mt-8 divide-y divide-ink-line/70">
+        {recentPosts.map((post) => (
+          <a
+            href={`/blog/${post.id}/`}
+            class="group block py-5 transition-colors first:pt-0 last:pb-0"
+          >
+            <div class="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
+              <h3 class="text-base font-medium text-ink transition-colors group-hover:text-seal">
+                {post.data.title}
+              </h3>
+              <time
+                datetime={post.data.pubDate.toISOString()}
+                class="shrink-0 font-mono text-xs text-ink-muted"
+              >
+                {formatDate(post.data.pubDate)}
+              </time>
+            </div>
+            <p class="mt-1.5 line-clamp-2 text-sm leading-relaxed text-ink-muted">
+              {post.data.description}
+            </p>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 / Selected Projects -->
+  <section id="projects" class="border-t border-ink-line/80">
+    <div class="mx-auto max-w-4xl px-5 py-20 sm:px-8 sm:py-24">
+      <div class="flex items-baseline justify-between">
+        <h2 class="font-serif text-xl font-semibold tracking-wider text-ink">
+          精选项目
+        </h2>
+        <a
+          href={siteConfig.githubUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="font-mono text-xs text-ink-muted transition-colors hover:text-seal"
+        >
+          github.com/{siteConfig.handle} ↗
+        </a>
+      </div>
+
+      <div class="mt-8 grid gap-5 sm:grid-cols-2">
+        {featuredProjects.map((project) => (
+          <article class="flex flex-col justify-between rounded-2xl border border-ink-line bg-paper-soft/45 p-6 transition-colors hover:border-ink-muted/60">
+            <div>
+              <div class="flex items-center justify-between gap-2 text-xs text-ink-muted">
+                <span>{project.category}</span>
+                <span class="font-mono">{project.status}</span>
+              </div>
+
+              <h3 class="mt-2.5 font-serif text-lg font-semibold text-ink">
+                {project.name}
+              </h3>
+
+              <p class="mt-2 text-sm leading-relaxed text-ink-secondary">
+                {project.tagline}
+              </p>
+            </div>
+
+            <div class="mt-5 flex items-center justify-between gap-3 border-t border-ink-line/70 pt-3.5 text-xs">
+              <span class="truncate font-mono text-ink-muted">
+                {project.stack.slice(0, 3).join(' · ')}
+              </span>
+              <div class="flex shrink-0 items-center gap-3">
+                {project.liveUrl && (
+                  <a
+                    href={project.liveUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="font-medium text-seal transition-opacity hover:opacity-75"
+                  >
+                    {project.liveLabel ?? '线上访问'} ↗
+                  </a>
+                )}
+                {project.repoUrl ? (
+                  <a
+                    href={project.repoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="text-ink transition-colors hover:text-seal"
+                  >
+                    源码 ↗
+                  </a>
+                ) : (
+                  !project.liveUrl && <span class="text-ink-muted">自用项目</span>
+                )}
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+
+      <details class="group mt-6 rounded-xl border border-ink-line/80 bg-paper-soft/30">
+        <summary class="flex cursor-pointer list-none items-center justify-between px-5 py-3.5 text-xs text-ink-muted transition-colors hover:text-ink">
+          <span>查看全部 {githubData.repos.length} 个 GitHub 公开仓库（{originalRepos.length} 原创 · {forkRepos.length} 参考）</span>
+          <span class="transition-transform group-open:rotate-180">▾</span>
+        </summary>
+        <div class="divide-y divide-ink-line/60 border-t border-ink-line/70 px-5 py-2">
+          {githubData.repos.map((repo) => (
+            <a
+              href={repo.html_url}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="flex flex-col gap-1 py-3 transition-colors hover:text-seal sm:flex-row sm:items-center sm:justify-between"
+            >
+              <div class="min-w-0">
+                <span class="font-mono text-xs font-medium text-ink">{repo.name}</span>
+                {!repo.fork && (
+                  <span class="ml-2 text-[11px] text-seal">原创</span>
+                )}
+                <p class="mt-0.5 truncate text-xs text-ink-muted">
+                  {repo.description || 'GitHub 仓库'}
+                </p>
+              </div>
+              <span class="shrink-0 font-mono text-[11px] text-ink-muted">{repo.language}</span>
+            </a>
+          ))}
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- 03 / About & Timeline -->
+  <section id="about" class="border-t border-ink-line/80">
+    <div class="mx-auto max-w-4xl px-5 py-20 sm:px-8 sm:py-24">
+      <h2 class="font-serif text-xl font-semibold tracking-wider text-ink">
+        关于我
+      </h2>
+
+      <p class="mt-4 max-w-2xl text-sm leading-8 text-ink-secondary">
+        待人宽厚随和，做事讲究原则与分寸，带一点不随波逐流的慢热与审美执念。
+        从早期知识产权文档、传统后端研发走到如今的 Vibe Coding 与 AI 应用实践，我更在意用顺手的现代工具去连接真正热爱的世界——无论是 Linux 运维、个人工具，还是紫微斗数与水墨意境。
+      </p>
+
+      <ol class="mt-8 space-y-6 border-l border-ink-line pl-6">
+        {storyTimeline.map((item) => (
+          <li class="relative">
+            <span class="absolute -left-[29px] top-2 h-2 w-2 rounded-full border border-seal bg-paper" />
+            <div class="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between">
+              <h3 class="text-sm font-medium text-ink">
+                {item.title}
+                <span class="font-normal text-ink-muted"> · {item.org}</span>
+              </h3>
+              <span class="font-mono text-xs text-ink-muted">{item.period}</span>
+            </div>
+            <p class="mt-1.5 text-sm leading-relaxed text-ink-secondary">
+              {item.summary}
+            </p>
+          </li>
+        ))}
+      </ol>
+
+      <div class="mt-12 grid gap-6 border-t border-ink-line/70 pt-8 sm:grid-cols-3">
+        {skillGroups.map((group) => (
+          <div>
+            <h3 class="font-serif text-sm font-medium text-ink">{group.category}</h3>
+            <p class="mt-2 text-xs leading-6 text-ink-muted">
+              {group.items.join(' / ')}
+            </p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 / Contact & WeChat -->
+  <section id="contact" class="border-t border-ink-line/80">
+    <div class="mx-auto max-w-4xl px-5 py-20 sm:px-8 sm:py-24">
+      <h2 class="font-serif text-xl font-semibold tracking-wider text-ink">
+        联系
+      </h2>
+
+      <div class="mt-8 space-y-6">
+        <WechatCard />
+
+        <div class="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-ink-muted">
+          <a
+            href={siteConfig.githubUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="transition-colors hover:text-seal"
+          >
+            GitHub: @{siteConfig.handle} ↗
+          </a>
+          <a
+            href={`mailto:${siteConfig.email}`}
+            class="transition-colors hover:text-seal"
+          >
+            邮箱: {siteConfig.email}
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+  <script is:inline>
+    (() => {
+      const maxims = [
+        {
+          lines: ['静以修身，俭以养德。', '非淡泊无以明志，非宁静无以致远。'],
+          source: '—— 诸葛亮《诫子书》',
+        },
+        {
+          lines: ['性躁心粗，一事无成；', '心和气平，百福自集。'],
+          source: '—— 洪应明《菜根谭》',
+        },
+        {
+          lines: ['伏久者飞必高，', '开先者谢独早。'],
+          source: '—— 洪应明《菜根谭》',
+        },
+        {
+          lines: ['合抱之木，生于毫末；九层之台，起于累土；', '千里之行，始于足下。'],
+          source: '—— 老子《道德经》',
+        },
+      ];
+      const box = document.getElementById('hero-maxim');
+      const textEl = document.getElementById('hero-maxim-text');
+      const sourceEl = document.getElementById('hero-maxim-source');
+      if (!box || !textEl || !sourceEl) return;
+
+      let idx = Math.floor(Math.random() * maxims.length);
+      const render = (i, fade = false) => {
+        const m = maxims[i];
+        const apply = () => {
+          textEl.innerHTML = m.lines.join('<br />');
+          sourceEl.textContent = m.source;
+          if (fade) box.style.opacity = '1';
+        };
+        if (fade) {
+          box.style.opacity = '0';
+          setTimeout(apply, 180);
+        } else {
+          apply();
+        }
+      };
+
+      render(idx, false);
+      const next = () => {
+        idx = (idx + 1) % maxims.length;
+        render(idx, true);
+      };
+      box.addEventListener('click', next);
+      box.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          next();
+        }
+      });
+    })();
+  </script>
+</BaseLayout>

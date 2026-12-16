@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="14" fill="#FAF8F4"/>
+  <rect x="11" y="11" width="42" height="42" rx="7" fill="#B83B2A"/>
+  <rect x="14.5" y="14.5" width="35" height="35" rx="4.5" stroke="#FAF8F4" stroke-opacity="0.35" stroke-width="1.2"/>
+  <text x="32" y="40" text-anchor="middle" fill="#FAF8F4" font-family="'Noto Serif SC','Songti SC',serif" font-size="25" font-weight="600">江</text>
+</svg>
